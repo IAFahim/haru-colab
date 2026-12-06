@@ -55,3 +55,12 @@ Clips of a private call recording live in `voices/private/` and are git-ignored;
 - A100 NVFP4 with `--gpu-expert-layers 40` runs at about 69 ms/frame (real time needs 133 ms). L4 IQ2 is offline only (about 160-280 ms/frame).
 - `l4_sales_run.sh` retries allocation (503s are common), and always stops the runtime on exit.
 - scp right after allocation often fails; `a100_pipeline.sh` retries 3x, so check that `/content/voice.wav` arrived.
+
+## New samples (real voices, A100 NVFP4)
+
+Each folder has `customer_input.wav` (simulated customer), `haru_reference_voice.wav` (the voice Haru clones), `haru_reply.wav`, `transcript.txt`, and `conversation_stereo_customerL_haruR.wav` (both sides on one timeline: customer left, Haru right).
+
+- `samples/real-salesperson-voice-a100-v3/`: Haru as Sunrise Solar telesales, cloned from a trimmed 17 s clip of a real sales call (user-supplied recording; the speaker's consent for publishing is the repo owner's responsibility). 69 ms/frame.
+- `samples/ami-voice-a100/`: same pipeline with a relaxed CC BY 4.0 AMI voice.
+
+The older `a100-nvfp4-telesales` and `l4-iq2-generic` samples use espeak voices and are kept only for comparison.
