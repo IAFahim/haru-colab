@@ -7,14 +7,15 @@
 # Notes: run long jobs detached over SSH; `colab exec` stalls on `&` commands and times out after 30 s silence.
 set -euo pipefail
 S=${SESSION:-haru}; HERE=$(cd "$(dirname "$0")" && pwd); K=$HOME/.ssh/colab_ed25519.pub
-scpto(){ scp -q -i "${K%.pub}" -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ProxyCommand="$(command -v colab) ssh --proxy-mode -s $S -i $K" "${@:1:$#-1}" "root@colab:${@: -1}"; }
+scpto(){ scp -q -i "${K%.pub}" -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ProxyCommand="$(command -v colab) ssh --proxy-mode -s $S -i $K --force" "${@:1:$#-1}" "root@colab:${@: -1}"; }
 rssh(){ timeout "${T:-600}" colab ssh -s "$S" -i "$K" --force -- "$@"; }
 
 case "${1:-}" in
 up)
   colab sessions 2>&1 | grep -q "^\[$S\]" || colab new -s "$S" --gpu L4 --high-mem
-  scpto "$HERE/cache/libharu_llama.so" /content/
-  scpto "$HERE/remote_infer.sh" "$HERE/prompts/telesales.txt" /content/
+  until rssh 'echo YES' 2>/dev/null | grep -qx YES; do sleep 5; done
+  for t in 1 2 3 4 5 6; do scpto "$HERE/cache/libharu_llama.so" /content/ && break; echo "scp retry $t"; sleep 15; done
+  for t in 1 2 3 4 5 6; do scpto "$HERE/remote_infer.sh" "$HERE/prompts/telesales.txt" /content/ && break; sleep 10; done
   rssh 'bash -s' <<'EOF'
 set -e
 cd /content

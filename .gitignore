@@ -2,3 +2,5 @@ cache/
 out/
 out_a100/
 *.log
+voices/private/
+out_a100/*sales*

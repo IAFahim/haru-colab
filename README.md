@@ -40,3 +40,18 @@ Build once, then cache: `python -m haru_llama.build --cuda-architectures 89` (L4
 - The Colab file API fails on a 90 MB upload (HTTP 500). Use `scp` through `colab ssh --proxy-mode` as the scripts do.
 - `colab exec` hangs on background `&` commands; run long jobs detached over SSH. A keep-alive `colab exec` loop stops Colab from culling a runtime that only sees SSH traffic (a runtime did vanish once without it, cause unconfirmed).
 - Always stop the runtime when done (`colab stop -s <name>`). An A100 costs roughly 6 compute units per hour.
+
+## Voices and attribution
+
+`voices/` holds short clips used as the cloning reference and the simulated customer. They come from public CC BY 4.0 corpora:
+LibriSpeech (via the Hugging Face datasets-server) and the AMI Meeting Corpus. Credit goes to those corpora and their speakers.
+Clips of a private call recording live in `voices/private/` and are git-ignored; never commit them.
+
+## Findings after the real-voice tests
+
+- The earlier espeak samples under `samples/` are outdated; a human reference voice sounds far better.
+- Voice cloning leaks the reference's content: words in the reference audio (names, companies, prices, places) steer what Haru says. Trim the reference to a clean 15-20 s span with only neutral speech. A stricter prompt alone did not stop this.
+- Haru may still write the customer's lines; keep the call flow short and add a hard rule to stop after booking.
+- A100 NVFP4 with `--gpu-expert-layers 40` runs at about 69 ms/frame (real time needs 133 ms). L4 IQ2 is offline only (about 160-280 ms/frame).
+- `l4_sales_run.sh` retries allocation (503s are common), and always stops the runtime on exit.
+- scp right after allocation often fails; `a100_pipeline.sh` retries 3x, so check that `/content/voice.wav` arrived.
